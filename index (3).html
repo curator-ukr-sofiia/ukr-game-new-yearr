@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Новорічні комірки</title>
+<meta name="claude:search" content="Новорічна гра для уроку української мови: 15 пронумерованих комірок-подарунків, учні називають число й відкривають картку. У кожній картці жартівливе новорічне побажання з дієприкметником або дієприслівником і веселе завдання для учня. Фіолетово-біла святкова сторінка в стилі адвент-календаря.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@400;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FBF8FF,#140B24);--ink:light-dark(#1F1633,#F3EDFF);--soft:light-dark(#4A4063,#CFC2EC);--lav:light-dark(#F1E6FD,#2A1B47);--lav2:light-dark(#E4D2FC,#3B2766);--pur:#7C3AED;--deep:light-dark(#4C1D95,#2C1260);--card:light-dark(#FFFFFF,#1D1233)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 'Manrope',Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:'Unbounded',Arial,sans-serif}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #F5B942;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--deep);color:#FBF8FF;position:relative;overflow:hidden;padding:28px 16px 34px}
+header .in{max-width:1180px;margin:0 auto;position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px}
+.logo{font-family:'Unbounded',Arial,sans-serif;font-weight:700;font-size:22px;margin:0 0 10px}
+.logo span{color:#C4B5FD}
+header h1{font-size:clamp(34px,5.4vw,58px);line-height:1.05;margin:0;font-weight:800}
+header p.sub{margin:10px 0 0;font-size:18px;color:#DDD0FE;max-width:640px}
+.stats{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pill{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#FBF8FF;border-radius:999px;padding:10px 18px;font-weight:700;font-size:16px}
+.pill b{font-family:'Unbounded',Arial,sans-serif}
+.reset{min-height:44px}
+.reset:hover{background:rgba(255,255,255,.22)}
+.flake{position:absolute;color:#fff;opacity:.5;top:-20px;animation:fall linear infinite;pointer-events:none;font-size:14px}
+@keyframes fall{to{transform:translateY(260px) rotate(180deg)}}
+</style>
+<header>
+  <div id="snow"></div>
+  <div class="in">
+    <div>
+      <p class="logo">znohub<span>.</span></p>
+      <h1>Новорічні комірки</h1>
+      <p class="sub">Назви число від 1 до 15 і відкрий свою комірку: там на тебе чекають новорічне побажання і святкове завдання.</p>
+    </div>
+    <div class="stats">
+      <span class="pill">Відкрито: <b id="cnt">0</b> / 15</span>
+      <button class="pill reset" id="reset" type="button">Почати знову</button>
+    </div>
+  </div>
+</header>
+
+<style>
+main{max-width:1180px;margin:0 auto;padding:28px 16px 48px}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.cell{position:relative;aspect-ratio:1/1;border:0;border-radius:24px;background:var(--pur);color:#FBF8FF;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 24px rgba(76,29,149,.25);transition:transform .2s ease,box-shadow .2s ease;overflow:hidden}
+.cell:nth-child(3n+2){background:#6D28D9}
+.cell:nth-child(4n+3){background:#8B5CF6}
+.cell::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:14%;transform:translateX(-50%);background:rgba(255,255,255,.22)}
+.cell::after{content:"";position:absolute;top:50%;left:0;right:0;height:14%;transform:translateY(-50%);background:rgba(255,255,255,.22)}
+.cell .num{position:relative;z-index:1;font-size:clamp(30px,5vw,56px);font-weight:800;background:var(--pur);border-radius:50%;width:56%;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 6px rgba(255,255,255,.25)}
+.cell:hover{transform:translateY(-4px) rotate(-1.5deg);box-shadow:0 16px 30px rgba(76,29,149,.32)}
+.cell.star .num{background:#F5B942;color:#2B1A00}
+.cell.open{background:var(--lav);color:var(--soft);box-shadow:none}
+.cell.open::before,.cell.open::after{background:var(--lav2)}
+.cell.open .num{background:var(--lav2);color:var(--soft);box-shadow:none;font-size:clamp(22px,3.4vw,38px)}
+.cell.open:hover{transform:none}
+.hint{margin:22px 0 0;color:var(--soft);font-size:15px;text-align:center}
+</style>
+<main>
+  <div class="grid" id="grid" aria-label="Комірки від 1 до 15"></div>
+  <p class="hint">Комірка із золотим числом – суперприз. Натисни на відкриту комірку ще раз, щоб переглянути її знову.</p>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(20,8,40,.62);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.ov.show{display:flex}
+.box{background:var(--card);color:var(--ink);border-radius:28px;max-width:760px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 30px 70px rgba(0,0,0,.35);animation:pop .35s ease both}
+@keyframes pop{from{opacity:0;transform:scale(.92) translateY(16px)}}
+.top{background:var(--deep);color:#FBF8FF;padding:22px 28px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:28px 28px 0 0}
+.top h2{margin:0;font-size:26px}
+.top .tag{font-size:14px;font-weight:800;background:#F5B942;color:#2B1A00;border-radius:999px;padding:6px 14px;display:none}
+.top .tag.on{display:inline-block}
+.close{background:rgba(255,255,255,.14);border:0;color:#FBF8FF;width:44px;height:44px;border-radius:50%;font-size:24px;line-height:1}
+.body{padding:24px 28px 28px;display:grid;gap:16px}
+.wish{font-size:clamp(20px,2.6vw,26px);line-height:1.4;font-weight:600;margin:0}
+.wish b{color:var(--pur)}
+.blk{background:var(--lav);border-radius:20px;padding:16px 20px}
+.blk h3{margin:0 0 6px;font-size:15px;color:var(--pur);font-weight:700}
+.blk p{margin:0;font-size:19px}
+.ans{margin-top:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.reveal{background:var(--pur);color:#FBF8FF;border:0;border-radius:999px;padding:10px 20px;min-height:44px;font-weight:700}
+.ans p{display:none;font-weight:700;color:var(--ink)}
+.ans.on p{display:block}
+.ans.on .reveal{display:none}
+.act{background:var(--pur);color:#FBF8FF}
+.act h3{color:#E9DDFF}
+</style>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="ttl">
+  <div class="box">
+    <div class="top"><h2 id="ttl">Комірка</h2><span class="tag" id="tag">Суперприз</span><button class="close" id="x" type="button" aria-label="Закрити">×</button></div>
+    <div class="body">
+      <p class="wish" id="wish"></p>
+      <div class="blk act"><h3>Твоє завдання</h3><p id="act"></p></div>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const items=[
+ {w:'Хай твій 2027-й буде як ідеально <b>складений</b> НМТ: без жодної помилки й на 200!',t:'Назви найсмішніший момент цього року.'},
+ {w:'Бажаю, щоб будильник, <b>поставлений</b> на 7:00, хоч раз дав тобі виспатися.',t:'Назви пісню, яка найкраще описує твій 2026 рік.'},
+ {w:'Хай бажання, <b>загадане</b> під бій курантів, збудеться швидше, ніж ти доїси олів’є.',t:'Розкажи, яку звичку ти залишаєш у 2026-му.'},
+ {w:'<b>Прокидаючись</b> щоранку, усміхайся, навіть якщо першим уроком контрольна.',t:'Назви три емодзі, якими можна описати твій рік, і поясни свій вибір.'},
+ {w:'Хай мандарини будуть солодкі, а подарунки саме ті, <b>обведені</b> колом у твоєму списку бажань.',t:'Назви місце, куди ти найбільше хочеш поїхати у 2027 році.'},
+ {w:'Бажаю друзів, <b>перевірених</b> не одним дедлайном, і вихідних, <b>прожитих</b> без жодного домашнього завдання.',t:'Напиши в чат одне побажання для всієї групи.'},
+ {w:'<b>Відкриваючи</b> результати НМТ, кричи від радості так голосно, щоб почули сусіди.',t:'Яку суперсилу ти взяв (взяла) б із собою у 2027 рік і чому?'},
+ {w:'Тобі випала золота комірка! Хай удача, <b>приручена</b> тобою, ходить слідом, як кіт за тим, хто відкрив холодильник.',t:'Обери, хто з групи відкриває наступну комірку, і скажи йому (їй) побажання.',star:true},
+ {w:'Хай телефон, <b>заряджений</b> на 100 %, ніколи не сідає в найцікавіший момент.',t:'Порадь групі фільм або серіал, який варто подивитися на канікулах.'},
+ {w:'<b>Зустрівши</b> 2027-й з улюбленими людьми, проживи його так само яскраво.',t:'Розкажи, де ти бачиш себе через рік: серйозно або жартома.'},
+ {w:'Бажаю, щоб усі плани, <b>записані</b> в нотатках «на потім», нарешті дочекалися свого «зараз».',t:'Розкажи про своє найбільше досягнення цього року.'},
+ {w:'Хай Wi-Fi ловить усюди, а погані думки, <b>залишені</b> у 2026-му, не наздоганяють тебе ніде.',t:'Назви одне слово, яким можна підсумувати твій 2026 рік.'},
+ {w:'<b>Озираючись</b> на цей рік, пишайся собою: ти зробив (зробила) більше, ніж думаєш.',t:'З яким відомим персонажем або героєм книжки чи фільму ти хотів (хотіла) б зустріти Новий рік і чому?'},
+ {w:'Хай найважливіший лист 2027 року, <b>надісланий</b> з університету твоєї мрії, починається словами «Вітаємо, вас зараховано!»',t:'Яку пораду ти дав (дала) б собі на початку 2026 року?'},
+ {w:'Хай 2027-й, <b>омріяний</b> і <b>довгоочікуваний</b>, стане роком великих перемог і маленьких радостей!',t:'Назви страву, без якої в тебе не буває Нового року.'}
+];
+const KEY='znohub-ny-cells';
+let opened=new Set();
+try{opened=new Set(JSON.parse(localStorage.getItem(KEY)||'[]'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...opened]))}catch(e){}};
+const grid=document.getElementById('grid'),ov=document.getElementById('ov');
+function draw(){
+  grid.innerHTML=items.map((it,i)=>`<button type="button" class="cell${it.star?' star':''}${opened.has(i)?' open':''}" data-i="${i}" aria-label="Комірка ${i+1}${opened.has(i)?', відкрита':''}"><span class="num">${i+1}</span></button>`).join('');
+  document.getElementById('cnt').textContent=opened.size;
+}
+let last=null;
+function openCell(i){
+  const it=items[i];
+  document.getElementById('ttl').textContent='Комірка '+(i+1);
+  document.getElementById('tag').classList.toggle('on',!!it.star);
+  document.getElementById('wish').innerHTML=it.w;
+  document.getElementById('act').textContent=it.t;
+  ov.classList.add('show');
+  document.getElementById('x').focus();
+  opened.add(i);save();
+}
+function closeIt(){ov.classList.remove('show');draw();if(last!==null){const b=grid.querySelector(`[data-i="${last}"]`);if(b)b.focus()}}
+grid.addEventListener('click',e=>{const b=e.target.closest('.cell');if(!b)return;last=+b.dataset.i;openCell(last)});
+document.getElementById('x').addEventListener('click',closeIt);
+ov.addEventListener('click',e=>{if(e.target===ov)closeIt()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('show'))closeIt()});
+let armed=false;
+const rb=document.getElementById('reset');
+rb.addEventListener('click',()=>{
+  if(!armed){armed=true;rb.textContent='Точно? Натисни ще раз';setTimeout(()=>{armed=false;rb.textContent='Почати знову'},3000);return}
+  armed=false;rb.textContent='Почати знову';opened.clear();save();draw();
+});
+const snow=document.getElementById('snow');
+snow.innerHTML=Array.from({length:22},()=>`<span class="flake" style="left:${Math.random()*100}%;animation-duration:${6+Math.random()*8}s;animation-delay:${-Math.random()*10}s;font-size:${10+Math.random()*12}px">❄</span>`).join('');
+draw();
+}
+</script>
+</body>
+</html>
